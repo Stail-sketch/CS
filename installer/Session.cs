@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly: AssemblyTitle("CS Minion JP Live Session")]
 [assembly: AssemblyCompany("Stail-sketch")]
-[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyVersion("3.4.1.0")]
 // This helper only runs for the OBS session in which the installer was opened.
 class Session {
  static readonly string home=AppDomain.CurrentDomain.BaseDirectory;
