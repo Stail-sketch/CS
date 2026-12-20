@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS Minion JP ｜ はじめに</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{background:#14151f;color:#efeff7;max-width:830px;margin:3rem auto;padding:0 22px;font:15px/1.8 "Yu Gothic UI",Meiryo,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:2px solid #554046;padding-bottom:20px}canvas{image-rendering:pixelated;width:228px;max-width:100%}
+h1,h2,h3,p{margin:.45rem 0}h1{font:800 42px/1.2 "Segoe UI";letter-spacing:-1px}h2{font-size:21px;color:#ffd68e;margin:32px 0 12px}h3{font-size:16px}em{color:#ffd68e;font-style:normal}b{color:#ffebbc}small{font-size:13px;color:#b4b5cd}
+section{padding:18px 20px;background:#212136;margin:10px 0;border-radius:6px}i{font:bold 15px Consolas;color:#84e1c5;letter-spacing:.08em}
+.row{display:flex;gap:10px;margin:9px 0}input{min-width:0;flex:1;font:15px Consolas;background:#171827;color:#e4edff;border:1px solid #42445d;padding:10px;border-radius:4px}
+button{cursor:pointer;background:#ffda91;color:#1c1726;border:none;padding:8px 13px;font-weight:bold;border-radius:4px}button:hover{background:#ffecbf}
+table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}th,td{padding:6px 10px;text-align:right;border-bottom:1px solid #38394e}th:first-child{text-align:left}th{font-family:Consolas;color:#ffd68e}article{overflow:auto}footer{margin-top:36px;border-top:1px solid #38394e;padding-top:16px;color:#adaec5;font-size:12px}summary{cursor:pointer;color:#85e5ca;padding:.5rem 0}a{color:#8cdbff}
+</style>
+<header><div><i>WINDOWS x64　/　OBS STUDIO</i><h1>CS Minion <em>JP</em></h1>
+<p>分間CSを、配信画面の小さな看板に。</p><small>v3.3　日本サーバーの集計データ　2026-12-20 版</small></div><canvas width="456" height="296" aria-label="CS/MIN 0.00 WAITING の表示見本"></canvas></header>
+<h2>OBSに追加する</h2>
+<p>Windows 10・11の64ビット版と、ブラウザソースとLuaが使えるOBS Studio向けです。LoLとOBSを同じPCで起動します。Riot APIキーの入力やPython、Node.jsの追加インストールは不要です。</p>
+<section><h3><i>01</i>　ZIPを展開してスクリプトを追加</h3>
+<p>ZIPを「すべて展開」し、<b>CSMinion-JP</b> フォルダを保存したい場所に置きます。OBSの「ツール」→「スクリプト」→「＋」でフォルダ内の <b>cs-minion.lua</b> を選択します。登録後はフォルダを移動せず、app と runtime も一緒に残してください。</p></section>
+<section><h3><i>02</i>　看板を置く</h3>
+<p>表示したいシーンの「ソース」→「＋」→「ブラウザ」で新規作成します。「ローカルファイル」はオフにして下のURLを貼り付け、<b>幅 456　高さ 296</b> に設定します。</p>
+<div class="row"><input readonly aria-label="ブラウザソースURL" value="http://127.0.0.1:18747/overlay"><button>コピー</button></div>
+<p>「WAITING」が見えたら、選択枠の角をドラッグして調整します。下の透明な部分はミニオンが動くスペースです。</p></section>
+<section><h3><i>03</i>　設定ドックを作る</h3>
+<p>「ドック」→「カスタムブラウザドック」でドック名を <b>CS</b> にし、下のURLで適用します。「演出テスト」はドックの中だけで再生されます。</p>
+<div class="row"><input readonly aria-label="ドックURL" value="http://127.0.0.1:18747/dock"><button>コピー</button></div>
+<p>ランクとロールは自動判定です。取得できない場合や比較先を変えたい場合は、ドックで手動選択できます。</p></section>
+<h2>看板の読み方</h2>
+<p><b>CS/MIN</b> は試合開始からの累計CSを経過分で割った値です。待機中の 0.00 は記録に含まれません。初期設定では試合開始5分から毎分、看板ごと切り替わります。下段に比較値と差が出ます。<b>JP</b> は同じランク・ロール・経過分で抽出した参考平均、<b>MY AVG</b> は自分の過去の平均、<b>GOAL</b> は固定目標です。</p>
+<details open><summary>ランク・ロール別の「平均がある最終分 / 10分時点の試合数」</summary>
+<article><table><thead><tr><th>RANK</th><th>集計日</th><th>TOP</th><th>JG</th><th>MID</th><th>ADC</th><th>SUP</th></tr></thead><tbody><tr><th>IRON</th><td>2026-12-20</td><td>31分 / 38</td><td>32分 / 22</td><td>31分 / 29</td><td>33分 / 34</td><td>32分 / 29</td></tr><tr><th>BRONZE</th><td>2026-12-20</td><td>29分 / 18</td><td>31分 / 23</td><td>28分 / 14</td><td>18分 / 11</td><td>36分 / 19</td></tr><tr><th>SILVER</th><td>2026-12-20</td><td>22分 / 12</td><td>28分 / 19</td><td>21分 / 14</td><td>31分 / 15</td><td>30分 / 21</td></tr><tr><th>GOLD</th><td>2026-12-20</td><td>30分 / 18</td><td>31分 / 23</td><td>17分 / 12</td><td>26分 / 13</td><td>29分 / 23</td></tr><tr><th>PLATINUM</th><td>2026-12-20</td><td>34分 / 34</td><td>34分 / 32</td><td>32分 / 18</td><td>31分 / 28</td><td>33分 / 35</td></tr><tr><th>EMERALD</th><td>2026-12-20</td><td>30分 / 21</td><td>31分 / 27</td><td>29分 / 18</td><td>35分 / 26</td><td>32分 / 34</td></tr><tr><th>DIAMOND</th><td>2026-12-20</td><td>32分 / 45</td><td>34分 / 44</td><td>34分 / 49</td><td>32分 / 42</td><td>33分 / 53</td></tr><tr><th>MASTER</th><td>2026-12-20</td><td>36分 / 73</td><td>32分 / 59</td><td>33分 / 62</td><td>33分 / 63</td><td>32分 / 53</td></tr><tr><th>GRANDMASTER</th><td>2026-12-20</td><td>34分 / 44</td><td>32分 / 38</td><td>33分 / 51</td><td>31分 / 30</td><td>27分 / 31</td></tr><tr><th>CHALLENGER</th><td>2026-12-20</td><td>23分 / 13</td><td>29分 / 31</td><td>27分 / 21</td><td>24分 / 15</td><td>— / —</td></tr></tbody></table></article>
+<small>各集計日前30日間、JP1ソロ・デュオ、サモナーズリフトの10分以上の試合から抽出。各ランクで選んだ参加者の直近最大2試合が対象です。ランクは集計時点のものです。今回の集計は1〜40分が対象です。各時点でレーンCSとジャングルCSを合算し、参加記録数と経過分で割っています。サーバー全員の平均ではありません。「—」は10試合・5人の条件を満たすデータがない箇所です。</small>
+<p>本人のCS/MINは試合終了まで毎分更新します。その分の平均がない場合は、本人のCS/MINだけを表示します。試合数や人数が足りない時点、ランクやロールが不明な場合も同様です。固定目標はドックで選んだ場合だけ使います。OBS起動時と以降6時間ごとに、GitHubの Stail-sketch/CS から平均データだけを確認します。更新なし、通信エラー、破損のときは最後に保存した平均を使い続けます。30日は集計期間です。上の一覧は同梱版の値です。最新の集計日と対象分はドックで確認できます。</p></details>
+<h2>困ったとき</h2>
+<details><summary>OBSの起動直後に読み込みエラーが出る</summary>
+<p>サービスの起動を待って自動で再接続するページも用意しています。下のURLを上から順にブラウザソースとドックに設定してください。フォルダを移動したときはURLも設定し直してください。</p>
+<div class="row"><input readonly aria-label="自動再接続するソース" data-page="overlay.html"><button>コピー</button></div>
+<div class="row"><input readonly aria-label="自動再接続するドック" data-page="dock.html"><button>コピー</button></div></details>
+<details><summary>画面が空白になった</summary><p>使っているシーンコレクションにスクリプトが登録されているか確認してください。OBSを再起動し、ブラウザソースを再読み込みします。URLの末尾はソースが /overlay、ドックが /dock です。「配信に表示」をオン、「表示方法」を「常時」にしてください。</p></details>
+<details><summary>移行・更新・削除</summary><p>更新時はOBSを終了して、新しいZIPから同じ場所にフォルダごと上書きします。別の場所に置くときはスクリプトを再登録してください。削除するときはOBSでソース、ドック、スクリプトを外し、OBSを終了後にフォルダを削除します。設定と履歴は別に保存されます。</p></details>
+<details><summary>このPCに保存する情報</summary><p>LoLのローカルAPIから本人のCSと試合時間、ロールを取得します。ランク自動判定時はローカルのLeagueクライアントに接続します。設定と、プレイヤーを識別するハッシュを含む試合の記録を %LOCALAPPDATA%&#92;CSMinionJP に保存します。配信画面とドック用のサービスはこのPC内の127.0.0.1で動作します。更新確認先は raw.githubusercontent.com です。外部に試合履歴をアップロードする機能はありません。OBSを終了するとサービスも停止します。</p></details>
+<footer>CS Minion は Riot Games の公認を受けておらず、Riot Games および同社の作品の制作や運営に正式に関わる方々の見解や意見を反映するものではありません。Riot Games および関連するすべての資産は Riot Games, Inc. の商標または登録商標です。<br>同梱ランタイム　Node.js v24.14.0 x64　<a href="runtime/LICENSE.txt">ライセンス</a></footer>
+<script src="app/art.js"></script><script>
+for(const input of document.querySelectorAll('[data-page]'))input.value=new URL(input.dataset.page,location.href).href;
+for(let button of document.querySelectorAll('button')){
+ button.onclick=async()=>{
+  const field=button.previousElementSibling;field.select();
+  try{await navigator.clipboard.writeText(field.value);button.textContent='コピー済み'}
+  catch{button.textContent='Ctrl+C でコピー'}
+  setTimeout(()=>button.textContent='コピー',2200)
+ }
+}
+Minion.draw(document.querySelector('canvas'),0,0,{placeholder:'WAITING'})
+</script></html>

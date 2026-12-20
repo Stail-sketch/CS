@@ -1,0 +1,7 @@
+*.exe
+*.zip
+__pycache__/
+*.tmp
+**/settings.json
+**/session.json
+.env
