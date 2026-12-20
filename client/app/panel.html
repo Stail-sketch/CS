@@ -25,8 +25,8 @@
 <label>レア演出<select id="rare"></select></label>
 <details><summary>使い方・比較データ</summary>
 <p>同じ試合の累計CSを経過分で割り、毎分記録。通常は初回のあと指定間隔で発表します。変化のみでは初回、逆転、同点、連続達成などで表示します。常時は毎分数字を更新し、選んだ間隔でミニオンが登場します。常時表示では試合外も0.00と「WAITING」を表示します。初回までは計測予定時刻を表示します。枠内100%で看板が上端と左右にぴったり収まります。大きさはOBSの選択枠で調整できます。他の表示方法では試合外は透明です。看板の切替はランダム・個別指定・なしを選べます。ランダムは試合をまたいで30種類を一巡します。テストは配信の抽選順に影響しません。</p>
-<p>JP1のソロ・デュオ戦から集計した参考値です。OBS起動時と6時間ごとにGitHubで平均の更新を確認します。未更新・通信失敗時は保存済みの平均を使います。件数不足の分は本人のCS/MINだけを表示します。</p><p>資料にない時刻やロールでは本人のCS/MINだけを表示します。試合終了まで毎分記録を続けます。自分平均は、このPCで記録した同ロール・同モードの同時刻から最大10試合。ロールが自動判定されない場合は手動で選べます。</p>
+<p>JP1のソロ・デュオ戦が対象です。平均は起動時と6時間ごと、アプリは起動時と約30分ごとにGitHubで更新を確認します。バージョン番号を押すと手動で確認できます。</p><p>資料にない時刻やロールでは本人のCS/MINだけを表示します。試合終了まで毎分記録を続けます。自分平均は、このPCで記録した同ロール・同モードの同時刻から最大10試合。ロールが自動判定されない場合は手動で選べます。</p>
 <p>テストは配信に出ません。設定はこのPCに自動保存されます。</p>
 </details></section>
-<footer><span id="screen">配信ソース確認中</span>　CS JP 3.3</footer><p>CS Minion は Riot Games の公認を受けておらず、Riot Games および同社の作品の制作や運営に正式に関わる方々の見解や意見を反映するものではありません。Riot Games および関連するすべての資産は Riot Games, Inc. の商標または登録商標です。</p>
-</main><script src="art.js"></script><script src="controls.js"></script></body></html>
+<footer><span id="screen">配信ソース確認中</span>　<button type="button" id="version" title="アプリの更新を確認">CS</button></footer><p id="appStatus" aria-live="polite"></p><p>CS Minion は Riot Games の公認を受けておらず、Riot Games および同社の作品の制作や運営に正式に関わる方々の見解や意見を反映するものではありません。Riot Games および関連するすべての資産は Riot Games, Inc. の商標または登録商標です。</p>
+</main><script src="health.js"></script><script src="art.js"></script><script src="controls.js"></script></body></html>

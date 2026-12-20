@@ -1,5 +1,5 @@
 'use strict';
-// Register the local browser source and dock while OBS is closed.
+// Live setup writes to our own folder. Only merge OBS settings after OBS exits.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{pathToFileURL,fileURLToPath}=require('node:url');
 const uuid=crypto.randomUUID,obs=path.join(process.env.APPDATA,'obs-studio');
 const base=path.join(process.env.LOCALAPPDATA,'Programs','CS Minion JP');
@@ -13,7 +13,7 @@ function isPlaced(o){
  if(s.is_local_file||typeof s.url!=='string'||!/^file:/i.test(s.url))return false;
  try{return same(fileURLToPath(s.url),path.join(app,'overlay.html'))}catch{return false}
 }
-const files=["app/app/art.js", "app/app/view.js", "app/app/style.css", "app/app/scene.html", "app/app/client.cjs", "app/app/riot-ca.pem", "app/app/jp.cjs", "app/app/updates.cjs", "app/app/JP/IRON.json", "app/app/JP/BRONZE.json", "app/app/JP/SILVER.json", "app/app/JP/GOLD.json", "app/app/JP/PLATINUM.json", "app/app/JP/EMERALD.json", "app/app/JP/DIAMOND.json", "app/app/JP/MASTER.json", "app/app/JP/GRANDMASTER.json", "app/app/JP/CHALLENGER.json", "app/app/service.cjs", "app/app/engine.cjs", "app/app/controls.js", "app/dock.html", "app/overlay.html", "app/app/panel.html", "app/cs-minion.lua", "app/runtime/LICENSE.txt", "app/runtime/node.exe", "app/START.html", "register.cjs", "Uninstall.exe"];
+const files=["app/app/art.js", "app/app/view.js", "app/app/style.css", "app/app/scene.html", "app/app/client.cjs", "app/app/riot-ca.pem", "app/app/jp.cjs", "app/app/updates.cjs", "app/app/panel.html", "app/app/controls.js", "app/app/engine.cjs", "app/app/service.cjs", "app/app/supervisor.cjs", "app/app/health.js", "app/app/release.json", "app/app/application.cjs", "app/app/JP/IRON.json", "app/app/JP/BRONZE.json", "app/app/JP/SILVER.json", "app/app/JP/GOLD.json", "app/app/JP/PLATINUM.json", "app/app/JP/EMERALD.json", "app/app/JP/DIAMOND.json", "app/app/JP/MASTER.json", "app/app/JP/GRANDMASTER.json", "app/app/JP/CHALLENGER.json", "app/dock.html", "app/overlay.html", "app/cs-minion.lua", "app/runtime/LICENSE.txt", "app/runtime/node.exe", "app/START.html", "register.cjs", "Uninstall.exe", "Session.exe"];
 const read=f=>fs.readFileSync(f,'utf8');
 const json=s=>JSON.parse(s.replace(/^\uFEFF/,''),(k,v,c)=>typeof v==='number'&&Number.isInteger(v)&&!Number.isSafeInteger(v)?JSON.rawJSON(c.source):v);
 function fail(message){throw new Error(message)}
@@ -141,15 +141,21 @@ function dockConfig(c,old,remove){
  if(next)ini=setting(ini,'BasicWindow','DockState',next);
  return {next:c.bom+ini,docked:!!next,title}
 }
-function add(m,which){
+function add(m,which,linkOnly=false){
  const d=m.d;
  d.modules??={};const scripts=d.modules['scripts-tool']??=[];
  const lua=slash(path.join(app,'cs-minion.lua'));
  if(m.script)m.script.path=lua;else scripts.push({path:lua,settings:{}});
+ const local=slash(path.join(app,'overlay.html'));
  let src=m.source;
+ if(linkOnly){
+  if(src&&!isPlaced(src))src.settings.local_file=local;
+  return
+ }
  const scene=m.scenes.find(o=>(o.uuid||o.name)===which);
  if(!scene)fail('シーンが変更されました。セットアップを開き直してください。');
- if(!src){
+ if(src){if(!isPlaced(src)){src.settings.local_file=local;src.settings.is_local_file=true}}
+ else{
   let label=sourceName;
   for(let n=2;d.sources.some(s=>s.name===label);n++)label=sourceName+' '+n;
   src={name:label,uuid:uuid(),id:'browser_source',versioned_id:'browser_source',muted:true,enabled:true,volume:1,
@@ -176,7 +182,13 @@ function detach(m){
  d.sources=d.sources.filter(x=>x!==src)
  }
 }
+function closed(){
+ const output=require('node:child_process').execFileSync('tasklist.exe',['/FO','CSV','/NH'],{windowsHide:true});
+ if(/"obs(?:32|64)\.exe"/i.test(output.toString()))fail('OBS を終了した後にもう一度実行してください。')
+}
 function commit(changes){
+ if(changes.some(c=>c.obsFile))closed();
+
  const log=[];const backup=path.join(store,'Backups',Date.now()+'-'+uuid().slice(0,6));
  fs.mkdirSync(backup,{recursive:true});
  try{
@@ -204,20 +216,59 @@ function commit(changes){
  }
  for(const {bak,obsFile,exists} of log)if(!obsFile&&exists)try{fs.unlinkSync(bak)}catch{}
 }
-function install(which,expected=''){
+function install(which,live=false,expected=''){
  const c=config(),old=prior();
  if(expected&&expected!==c.name)fail('シーンコレクションが変わりました。もう一度確認してください。');
  const m=model(c.name);
  if(fs.existsSync(base)&&!fs.existsSync(manifest)&&fs.readdirSync(base).length)fail('インストール先に別のファイルがあります。');
  for(const p of [base,app,path.join(app,'runtime'),path.join(app,'app'),path.join(app,'app','JP'),store])noLink(p);
  const dock=dockConfig(c,m.old,false);
- add(m,which);
+ if(!live)add(m,which);
  const manifestData={product:'CSMinionJP',collections:[...new Set([...old.collections,c.name])]};
- const changes=files.map(f=>({file:path.join(base,f),source:path.join(__dirname,f)}));
+ // While OBS has the current runtime open, keep its executable in place.
+ const current=path.join(app,'app','release.json');
+ const incoming=path.join(__dirname,'app','app','release.json');
+ const loader=require(path.join(__dirname,'app','app','application.cjs'));
+ if(fs.existsSync(current)&&loader.newer(json(read(current)).version,json(read(incoming)).version))fail('新しいバージョンがインストール済みです。');
+ const changes=files.filter(f=>{
+  const dest=path.join(base,f);
+  if(!fs.existsSync(dest))return true;
+  if(live&&['app/runtime/node.exe','Session.exe'].includes(f))return false;
+  return !fs.readFileSync(dest).equals(fs.readFileSync(path.join(__dirname,f)))
+ }).map(f=>({file:path.join(base,f),source:path.join(__dirname,f)}));
+ if(live){
+  manifestData.pending={collection:c.name,which};
+  changes.push({file:manifest,data:JSON.stringify(manifestData)});
+  commit(changes);
+  return {live:true,title:dock.title,already:!!m.source,linked:same(m.script?.path,path.join(app,'cs-minion.lua'))}
+ }
  changes.push({file:manifest,data:JSON.stringify(manifestData)},
   {file:m.file,raw:m.raw,data:JSON.stringify(m.d,null,4),obsFile:true},
   {file:c.iniFile,raw:c.raw,data:dock.next,obsFile:true});
  commit(changes);return {docked:dock.docked,title:dock.title}
+}
+function finish(){
+ const state=prior(),pending=state.pending;
+ if(!pending)return {ok:true};
+ const c=config(),changes=[],models=[];
+ for(const n of new Set([pending.collection,c.name])){
+  if(safeName(n)&&fs.existsSync(path.join(scenesDir,n)))models.push(model(n))
+ }
+ const used=models.filter(m=>m.d.sources.some(o=>isPlaced(o)||(o.id==='browser_source'&&o.settings?.is_local_file!==false&&same(o.settings?.local_file,path.join(app,'overlay.html')))));
+ const selected=models.find(m=>path.basename(m.file)===pending.collection);
+ const toLink=new Set(used);
+ if(selected&&(!used.length||selected.script))toLink.add(selected);
+ for(const m of toLink){
+  const found=m.scenes.some(o=>(o.uuid||o.name)===pending.which);
+  add(m,pending.which,!!used.length||!found);
+  changes.push({file:m.file,raw:m.raw,data:JSON.stringify(m.d,null,4),obsFile:true});
+  const name=path.basename(m.file);
+  if(!state.collections.includes(name))state.collections.push(name)
+ }
+ const dock=dockConfig(c,selected?.old||app,false);
+ delete state.pending;
+ changes.push({file:c.iniFile,raw:c.raw,data:dock.next,obsFile:true},{file:manifest,data:JSON.stringify(state)});
+ commit(changes);return {ok:true}
 }
 function remove(){
  if(!fs.existsSync(manifest))fail('インストール情報が見つかりません。');
@@ -244,7 +295,7 @@ function remove(){
 if(require.main===module)try{
  const cmd=process.argv[2];
  const decode=i=>Buffer.from(process.argv[i]||'','base64').toString('utf8');
- const result=cmd==='survey'?survey():cmd==='install'?install(decode(3),decode(4)):cmd==='remove'?remove():fail('不明な操作です。');
+ const result=cmd==='survey'?survey():cmd==='install'||cmd==='live'?install(decode(3),cmd==='live',decode(4)):cmd==='finish'?finish():cmd==='remove'?remove():fail('不明な操作です。');
  process.stdout.write(JSON.stringify(result))
 }catch(e){console.error(e.message);process.exitCode=1}
 module.exports={survey,install,remove,dockRow,config,model};

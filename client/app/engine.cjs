@@ -2,7 +2,7 @@
 const {createHash}=require('node:crypto');
 const roles=['TOP','JG','MID','ADC','SUP'],ranks='IRON BRONZE SILVER GOLD PLATINUM EMERALD DIAMOND MASTER GRANDMASTER CHALLENGER'.split(' ');
 const swapIds=["carry", "wagon", "balloon", "crane", "rail", "carpet", "raft", "booster", "lift", "dragon", "curtain", "castle", "paper", "paint", "soap", "zip", "bricks", "treasure", "vine", "ice", "bolt", "portal", "smoke", "fire", "stars", "tide", "tiles", "duel", "jelly", "saucer"];
-const limits={enabled:true,mode:['both','period','event','always'],every:[1,3,5],start:[1,3,5,10],duration:[3,5,8,10],source:['rank','target','self'],role:['AUTO',...roles],tier:['AUTO',...ranks],goal:7,transition:['random',...swapIds,'none'],special:true,rare:[0,5,10,20],size:[180,210,240,270]};
+const limits={enabled:true,mode:['both','period','event','always'],every:[1,3,5],start:[1,3,5,10],duration:[3,5,8,10],source:['rank','target','self','legacy'],role:['AUTO',...roles],tier:['AUTO',...ranks],goal:7,transition:['random',...swapIds,'none'],special:true,rare:[0,5,10,20],size:[180,210,240,270]};
 const defaults=Object.fromEntries(Object.entries(limits).map(([k,x])=>[k,Array.isArray(x)?x[0]:x]));
 Object.assign(defaults,{mode:'always',every:1,start:5,duration:5,rare:5,size:240});
 function settings(raw={}){
@@ -36,7 +36,7 @@ function parseGame(d){
  return {user,id,t,cs,role,ended,mode:g.gameMode||'',map:g.mapNumber||0}
 }
 const fixed=v=>Math.round((v+1e-9)*100)/100;
-function makeEngine({bench={},config={},saved={},random=Math.random,save=()=>{}}={}){
+function makeEngine({legacy={},bench={},config={},saved={},random=Math.random,save=()=>{}}={}){
  let cfg=settings(config),current=saved.current||null,history=saved.history||[],live=null,lastSeen=0,status='waiting',rank='',show=null,rev=0;
  let lastSwap=saved.lastSwap||'',remaining=Array.isArray(saved.remaining)?saved.remaining.slice():[];
  if(new Set(remaining).size!==remaining.length||remaining.some(n=>!swapIds.includes(n)))remaining=[];
@@ -71,12 +71,12 @@ function makeEngine({bench={},config={},saved={},random=Math.random,save=()=>{}}
  function ref(m,role){
   const tier=cfg.tier==='AUTO'?rank:cfg.tier;
   let reason='';
-  if(cfg.source==='rank'){
-   const row=bench[[tier,role,m].join(':')];
+  if(cfg.source==='rank'||cfg.source==='legacy'){
+   const row=(cfg.source==='rank'?bench:legacy)[[tier,role,m].join(':')];
    if(row&&current.map===11){
-    return {kind:row[0],tier,role,value:row[1],n:row[2],key:[row[0],role,tier,row[3]].join(':'),desc:'JP1 集計時点・'+row[4]+'人'+' / '+tier+' '+role}
+    return {kind:row[0],tier,role,value:row[1],n:row[2],key:[row[0],role,tier,row[3]].join(':'),desc:(row[0]==='JP'?'JP1 集計時点・'+row[4]+'人':row[0]==='JP22'?'JP 2022・レーンのみ':'EUW 16.13–18')+' / '+tier+' '+role}
    }
-   reason=current.map!==11?'対象マップ外':!role?'ロール不明':!tier?'ランク未取得':'JP 対象外・件数不足'
+   reason=current.map!==11?'対象マップ外':!role?'ロール不明':!tier?'ランク未取得':cfg.source==='rank'?'JP 未集計・件数不足':'有効な資料なし'
   }else if(cfg.source==='self'){
    const past=history.filter(h=>role&&current.map===11&&h.user===current.user&&h.mode===current.mode&&h.role===role&&Number.isFinite(h.samples[m])).slice(0,10);
    if(past.length)return {kind:'self',role,key:'self:'+role,value:past.reduce((s,h)=>s+h.samples[m],0)/past.length/m,n:past.length,desc:'自分の過去'+past.length+'試合 / '+role};

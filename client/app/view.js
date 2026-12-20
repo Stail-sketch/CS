@@ -19,6 +19,7 @@ async function poll(){
   const res=await fetch('/state',{headers:{'X-CS-View':'screen','X-CS-Client':'3.1'},signal:AbortSignal.timeout(1300)});
   if(res.ok){
    const d=await res.json();
+   if(d.build&&document.documentElement.dataset.build!==d.build){location.reload();return}
    if(!d.visible&&d.enabled){
     // Compatibility for a scene refreshed while the previous helper is still running.
     if(!d.cfg&&Date.now()-checked>700){

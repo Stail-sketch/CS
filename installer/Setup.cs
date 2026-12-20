@@ -13,8 +13,8 @@ using System.Threading;
 [assembly: AssemblyTitle("CS Minion JP Setup")]
 [assembly: AssemblyProduct("CS Minion JP")]
 [assembly: AssemblyCompany("Stail-sketch")]
-[assembly: AssemblyVersion("3.3.0.0")]
-[assembly: AssemblyFileVersion("3.3.0.0")]
+[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyFileVersion("3.4.0.0")]
 
 class Setup : Form {
  const string reg=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\CSMinionJP";
@@ -51,23 +51,31 @@ class Setup : Form {
  static void Register(){
   using(var k=Registry.CurrentUser.CreateSubKey(reg)){
    var exe=Path.Combine(dest,"Uninstall.exe");
-   k.SetValue("DisplayName","CS Minion JP"); k.SetValue("DisplayVersion","3.3.0");
+   k.SetValue("DisplayName","CS Minion JP"); k.SetValue("DisplayVersion","3.4.0");
    k.SetValue("Publisher","Stail-sketch");k.SetValue("InstallLocation",dest);
    k.SetValue("DisplayIcon",exe);k.SetValue("UninstallString","\""+exe+"\"");
    k.SetValue("NoModify",1);k.SetValue("NoRepair",1);k.SetValue("URLInfoAbout","https://github.com/Stail-sketch/CS");
   }
  }
  class Survey {public string file{get;set;}public string collection{get;set;} public string[] names{get;set;} public string[] ids{get;set;} public int selected{get;set;}}
- class Result {public bool docked{get;set;}public string title{get;set;}}
+ class Result {public bool docked{get;set;}public string title{get;set;}public bool live{get;set;}public bool already{get;set;}}
  static Result Install(Survey plan,int index){
 #if QA
   if(!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("APPDATA"),"test-only"))||
      !File.Exists(Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"test-only")))throw new Exception("Test data only");
+  bool stream=Environment.GetEnvironmentVariable("CS_QA_PID")!=null;
+  var folder=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"Programs","CS Minion JP");
 #else
-  RequireClosed();
+  bool stream=Running();
+  var folder=dest;
 #endif
   string choice=Convert.ToBase64String(Encoding.UTF8.GetBytes(plan.ids[index]));
-  var r=Call<Result>("install "+choice+" "+Convert.ToBase64String(Encoding.UTF8.GetBytes(plan.file)));
+  var r=Call<Result>((stream?"live ":"install ")+choice+" "+Convert.ToBase64String(Encoding.UTF8.GetBytes(plan.file)));
+  if(r.live){
+   var p=new ProcessStartInfo(Path.Combine(folder,"Session.exe"));
+   p.WorkingDirectory=folder;p.CreateNoWindow=true;p.UseShellExecute=false;
+   using(var helper=Process.Start(p)){}
+  }
 #if !QA
   Register();
 #endif
@@ -136,7 +144,7 @@ class Setup : Form {
   StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;
   MaximizeBox=false;ClientSize=new Size(514,545);BackColor=ink;ForeColor=Color.White;
   TextAt("CS  MINION  JP",28,17,278,38,18,mint,true);
-  TextAt("OBS  /  v3.3.0",386,20,105,30,10,sub,true);
+  TextAt("OBS  /  v3.4.0",386,20,105,30,10,sub,true);
   var board=new PictureBox{Left=56,Top=57,Width=402,Height=190,SizeMode=PictureBoxSizeMode.Zoom};
   using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("board.png"))using(var img=Image.FromStream(s))board.Image=new Bitmap(img);
   Controls.Add(board);
@@ -173,10 +181,13 @@ class Setup : Form {
   try{
    plan=await Task.Run(()=>{if(!expanded){Expand();expanded=true;}return Call<Survey>("survey");});
    headline.Text="OBS に CS Minion JP を追加";
-   details.Text="分間CSの看板と設定ドックを登録します。OBS設定はバックアップされます。平均データはGitHubから自動更新します。";
+   details.Text="分間CSの看板と設定ドックを登録します。既存の配置を引き継ぎ、OBSの設定をバックアップします。";
    collection.Text="追加先のシーン   /   "+plan.collection;
    list.Items.Clear();list.Items.AddRange(plan.names);list.SelectedIndex=plan.selected;list.Visible=true;
-   if(Running())throw new Exception("OBS Studio を終了して、もう一度確認を押してください。");
+   if(Running()){
+    headline.Text="OBS を開いたままセットアップ";
+    details.Text="今すぐ使う場合は次の画面でURLをコピーします。手動追加を省略すると、次回のOBS起動時に下のシーンに反映されます。";
+   }
    primary.Text="インストール";
   }catch(Exception ex){plan=null;headline.Text="OBS の設定を確認してください";details.Text=ex.Message;primary.Text="もう一度確認";}
   finally{Busy(false);}
@@ -186,11 +197,40 @@ class Setup : Form {
   Busy(true);primary.Text="登録中…";
   try{
    var result=await Task.Run(()=>Install(plan,index));
+   if(result.live){done=true;Live(result);return;}
    headline.Text="インストールが完了しました";
    details.Text="OBS を起動して「"+plan.names[index]+"」を開いてください。"+(result.docked?"画面下の「"+result.title+"」ドックで表示を調整できます。":"ドックが見えない場合は、メニューの「ドック」から「"+result.title+"」を選択してください。");
    collection.Text="試合待ちの間も「WAITING」の看板が表示されます。";
    done=true;list.Visible=false;back.Visible=false;primary.Text="閉じる";
   }catch(Exception ex){Error(ex.Message);plan=null;primary.Text="もう一度確認";}
   finally{Busy(false);}
+ }
+ void Live(Result result){
+  foreach(Control c in Controls)c.Visible=false;
+  ClientSize=new Size(520,580);
+  TextAt("CS  MINION  JP",26,13,260,37,16,mint,true);
+  TextAt("OBS  起動中",380,14,115,35,10,sub,true);
+  TextAt("1    設定用のドック",27,59,460,31,14,Color.White,true);
+  TextAt("OBS の「ドック」→「カスタムブラウザドック」を開きます。\n名前に「"+result.title+"」と入力し、URL 欄に貼り付けて「適用」。",28,93,464,53,10.5f,sub,false);
+  var dock=ActionAt(28,464,"ドック URL をコピー",true);dock.Top=155;
+  TextAt("2    配信に映すオーバーレイ",27,221,460,32,14,Color.White,true);
+  TextAt("OBS の「ソース」→「＋」→「ブラウザ」→「新規作成」。\n「ローカルファイル」はオフのまま、URL 欄を全部選択して\n下のボタンでコピーした URL に置き換えます。",28,257,464,75,10.5f,sub,false);
+  var overlay=ActionAt(28,464,"オーバーレイ URL をコピー",true);overlay.Top=342;
+  TextAt("幅  456    ×    高さ  296    に設定して「OK」",28,392,464,32,12,mint,true);
+  TextAt(result.already?"登録済みの項目は追加不要です。旧版からの移行は次回起動時に完了。":"配信中のシーンに追加すると、視聴者にも表示されます。",28,430,464,26,10,Color.FromArgb(255,218,146),false);
+  TextAt("今すぐ使う場合のみ手動追加します。省略時は次回起動で反映。\n画面全体の配信では URL や設定画面の映り込みにご注意ください。",28,459,464,50,9.5f,sub,false);
+  var close=ActionAt(319,173,"閉じる",false);close.Top=520;close.Click+=(s,e)=>Close();
+  var open=ActionAt(28,260,"表示ファイルの場所を開く",false);open.Top=520;
+  open.Click+=(s,e)=>Process.Start("explorer.exe","/select,\""+Path.Combine(dest,@"app\overlay.html")+"\"");
+  Action<bool> copy=forDock=>{
+   try{
+    string name=forDock?"dock.html":"overlay.html";
+    Clipboard.SetText(new Uri(Path.Combine(dest,"app",name)).AbsoluteUri);
+    dock.Text=forDock?"ドック URL をコピーしました":"ドック URL をコピー";
+    overlay.Text=forDock?"オーバーレイ URL をコピー":"オーバーレイ URL をコピーしました";
+   }catch{Error("クリップボードを使用できません。もう一度お試しください。");}
+  };
+  dock.Click+=(s,e)=>copy(true);
+  overlay.Click+=(s,e)=>copy(false);
  }
 }

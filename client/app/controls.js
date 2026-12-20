@@ -22,10 +22,10 @@ function trial(){
 let loaded=false,saveQueue=Promise.resolve(),saving=0,preview=0,chosen=0,last='',state=null;
 function form(){
  let src=id('source').value;
- id('jpbox').hidden=src!=='rank';id('tierline').hidden=src!=='rank';id('roleline').hidden=src==='target';
+ id('jpbox').hidden=src!=='rank';id('tierline').hidden=!['rank','legacy'].includes(src);id('roleline').hidden=src==='target';
  id('goalTitle').parentElement.hidden=src!=='target';
  id('every').disabled=['event'].includes(id('mode').value);
- text('hint',src==='target'?'試合開始からの分間CSと比較します。':src==='self'?'過去の同時刻を比較。記録がない分は自分のCS/MINだけ表示。':'毎分、同じ経過分の平均と比較。10試合・5人に満たない分は自分のCS/MINだけ表示。')
+ text('hint',src==='target'?'試合開始からの分間CSと比較します。':src==='self'?'過去の同時刻を比較。記録がない分は自分のCS/MINだけ表示。':src==='rank'?'毎分、同じ経過分の平均と比較。10試合・5人に満たない分は自分のCS/MINだけ表示。':'JP22 は旧日本のレーンCS、EUW は欧州の参考値。資料がない分は自分のCS/MINだけ表示。')
 }
 function save(k){
  const el=id(k);
@@ -57,7 +57,25 @@ function render(){
   last=token;Minion.draw(cv,idx,t,c);text('stamp',testing?'テスト中':c?.placeholder?'待機中':c?'判定結果':'見本')}
 }
 const names={waiting:'LoL 試合待ち',live:'試合中',loading:'読込中',player:'本人確認待ち',score:'CS 確認待ち',timeout:'応答待ち',retry:'再接続中'};
+const phases={idle:'起動時に更新を確認します',checking:'更新を確認中…',current:'最新版です',applying:'更新を適用中…',pending:'演出終了後に更新します',updated:'更新しました',rollback:'前のバージョンに戻しました',offline:'通信できません。現在の版を使います',disabled:'自動更新オフ',rejected:'更新ファイルを検証できません',incomplete:'更新ファイルの公開待ち',unpublished:'リリースの公開待ち'};
+let feedback=0;
+function showVersion(d){
+ text('version','CS v'+(d.build||document.documentElement.dataset.build||''));
+ if(Date.now()<feedback)return;
+ const {phase,checked}=d.appStatus||{};
+ const when=checked?new Date(checked).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'　':'';
+ text('appStatus',when+(phases[phase]||''))
+}
+id('version').onclick=async()=>{
+ if(Date.now()-(state?.appStatus?.checked||0)<60000){feedback=Date.now()+2400;text('appStatus','更新の確認は1分ごとにできます');return}
+ try{
+  const r=await fetch('/check-version',{method:'POST',headers:{'X-CS-View':'dock','Content-Type':'application/json'},body:'{}'});
+  if(!r.ok)throw Error()
+ }catch{feedback=Date.now()+2400;text('appStatus','接続を確認してください')}
+};
 function load(d){
+ if(!saving&&d.build&&d.build!==document.documentElement.dataset.build){location.reload();return}
+ showVersion(d);
  state=d;
  if(!loaded&&!saving){
   for(let k of keys)set(k,d.cfg[k]);loaded=true;form();text('saved','✓ 保存済み')
@@ -65,12 +83,12 @@ function load(d){
  if(d.saveFailed)text('saved','記録保存エラー');
  text('updateStatus','平均データ　'+(d.updateStatus||'確認待ち'));
  const tier=d.cfg.tier==='AUTO'?d.rank:d.cfg.tier,info=d.jpInfo[tier],n=Object.keys(d.jpInfo).length;
- text('jpstatus',!n?'比較データなし　本人のCS/MINのみ':('利用可能 '+n+' / 10 ランク　'+(info?tier+' '+info.date+'　平均がある最終分　 '+['TOP','JG','MID','ADC','SUP'].map(r=>r+' '+(info.last?.[r]?info.last[r]+'分':'—')).join('　'):tier?tier+' 未集計':'')));
+ text('jpstatus',!n?'JP 未集計　0 / 10 ランク':('集計済み '+n+' / 10 ランク　'+(info?tier+' '+info.date+'　平均がある最終分　 '+['TOP','JG','MID','ADC','SUP'].map(r=>r+' '+(info.last?.[r]?info.last[r]+'分':'—')).join('　'):tier?tier+' 未集計':'')));
  text('status',names[d.status]||'接続中');id('lamp').classList.toggle('on',!!d.live);
  let a=d.live,r=a?.ref,c=d.card;
  text('elapsed',a?clock(a.t):'--:--');text('total',a?.cs??'—');text('rate',a?.instant?.toFixed(2)??'—');
  text('last',a?(c?c.m+'分　'+c.score.toFixed(2)+(c.avg==null?'':' / '+c.avg.toFixed(2))+'　':'')+'次の記録 '+a.next+'分':(d.cfg.enabled?(d.cfg.mode==='always'?'WAITING　初回 '+d.cfg.start+'分':'試合外は非表示'):'配信表示オフ'));
- text('context',[d.cfg.tier==='AUTO'&&d.cfg.source==='rank'?d.rank:'',a?.role||'',r?.reason||'',r?.desc||'',r?.n?'（'+r.n+'試合）':''].filter(Boolean).join(' '));
+ text('context',[d.cfg.tier==='AUTO'&&['rank','legacy'].includes(d.cfg.source)?d.rank:'',a?.role||'',r?.reason||'',r?.desc||'',r?.n?'（'+r.n+'試合）':''].filter(Boolean).join(' '));
  text('screen',d.overlay?'配信ソース接続中':'配信ソース待ち');id('screen').classList.toggle('ok',d.overlay)
 }
 async function poll(){

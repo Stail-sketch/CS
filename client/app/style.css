@@ -3,3 +3,5 @@
 .twin{gap:7px}.twin label{font-size:12px;gap:4px}.twin select{font-size:12px;padding:3px 1px}.twin select#every{min-width:49px}
 
 #lastSwap{font-size:11px;text-align:center;color:#ffdc94;margin-top:4px}#lastSwap:empty{display:none}#transition{max-width:66%;font-size:12px}
+
+#version{height:auto;padding:3px 7px;color:#ffda91;font-size:12px}#appStatus{font-size:11px;margin:0 0 9px;color:#acc5dd}
