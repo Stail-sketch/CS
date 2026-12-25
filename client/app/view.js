@@ -7,6 +7,8 @@ function display(){
   if(last){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);last=''}
   return
  }
+ const alpha=s.points?Math.min(1,Math.max(0,(now-s.at)/160),Math.max(0,(s.end-now)/380)):1;
+ if(cv.style.opacity!==String(alpha))cv.style.opacity=alpha;
  let f=s.still?120:Math.min(120,Math.max(0,Math.floor((now-s.at)*.024)));
  const w=Math.round(Math.min(innerWidth,innerHeight*228/148)*({180:.8,210:.9}[latest.size]||1));
  if(scale!==w){scale=w;cv.style.width=w+'px';cv.style.height=Math.round(w*148/228)+'px'}

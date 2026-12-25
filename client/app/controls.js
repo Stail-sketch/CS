@@ -2,6 +2,8 @@
 const id=x=>document.getElementById(x),cv=document.querySelector('canvas'),text=(k,v)=>{const el=id(k);if(el.textContent!==String(v))el.textContent=v};
 const keys=['enabled','mode','start','every','duration','size','source','tier','role','goal','special','rare','transition'];
 const numeric=['start','every','duration','size','goal','rare'];
+keys.push('pointSeconds');numeric.push('pointSeconds');
+opts('pointSeconds',[5,8,10,15,20,30,60],'秒');
 const pad=n=>String(n).padStart(2,'0'),clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 const set=(key,value)=>{let el=id(key);if(el.type==='checkbox')el.checked=value;else el.value=key==='size'&&value===270?240:value};
 function opts(k,values,suffix){for(let x of values)id(k).add(new Option(x==='AUTO'?'自動':x+suffix,x))}
@@ -37,6 +39,7 @@ for(const btn of document.querySelectorAll('[data-step]')){
  }
 }
 const modeHelp={
+ points:'交換時のみ表示。連続交換で時間を延長します。',
  always:'看板は毎分更新。試合外は WAITING を表示します。',
  period:'初回から指定した間隔で看板を表示します。',
  both:'定期表示に加え、逆転や連続達成などでも表示します。',
@@ -47,7 +50,10 @@ function form(){
  id('jpbox').hidden=src!=='rank';id('tierline').hidden=!['rank','legacy'].includes(src);
  id('roleline').hidden=src==='target';id('goalLine').hidden=src!=='target';
  id('every').closest('.step').hidden=mode==='event';
- id('durationLine').hidden=mode==='always';
+ const points=mode==='points';
+ id('start').closest('.pair').hidden=points;
+ id('durationLine').hidden=mode==='always'||points;
+ id('pointTime').hidden=id('twPanel').hidden=!points;
  for(const el of document.querySelectorAll('.step button')){
   const s=el.parentElement.querySelector('select');
   el.disabled=+el.dataset.step<0?s.selectedIndex===0:s.selectedIndex===s.options.length-1;
@@ -125,6 +131,73 @@ function comparison(d){
  text('coverage',info?tier+'　'+info.date+' 集計\n平均がある最終分\n'+['TOP','JG','MID','ADC','SUP'].map(r=>r+' '+(info.last?.[r]?info.last[r]+'分':'—')).join('　'):tier?tier+' は未集計です。':'ランクが決まると対象の集計期間が表示されます。');
  text('updateStatus','平均データ　'+(d.updateStatus||'確認待ち'));
 }
+let twitchBusy=false,twList='',twMessage=0;
+const twPhases={
+ off:'Twitch でチャネポの読み取りを許可してください。',
+ config:'アプリの登録が必要です。',error:'認証を開始できません。もう一度お試しください。',
+ loading:'Twitch を開いています…',linking:'ブラウザで連携を許可してください。',
+ validating:'アカウントを確認中…',linked:'対象の報酬を選んでください。',
+ connecting:'交換通知に接続中…',ready:'接続済み',
+ retry:'Twitch に再接続中…',expired:'認証時間が切れました。もう一度連携してください。',
+ denied:'認証をキャンセルしました。',auth:'Twitch との再連携が必要です。',
+ permissions:'このアカウントでチャネポを使えるか確認してください。',
+ storage:'認証情報を保存・復元できません。連携を解除して再接続してください。'
+};
+function twitchForm(t){
+ if(!t)return;
+ const linked=t.linked,auth=t.authorizing,chosen=t.rewards.find(x=>x.id===t.chosen);
+ let msg=twPhases[t.phase]||'確認中…';
+ if(t.phase==='linked'){
+  if(!t.rewards.length)msg='Twitch でカスタム報酬を作成し、再読込してください。';
+  else if(chosen)msg=id('enabled').checked?'接続を準備中…':'配信表示はオフです。'
+ }
+ if(chosen?.paused)msg='この報酬は現在停止中です。';
+ text('twAccount',t.login?'@'+t.login:'');
+ text('twInfo',msg);
+ id('twInfo').className=chosen?.paused||['storage','auth','permissions','retry','error','expired'].includes(t.phase)?'warn':t.phase==='ready'?'ok':'';
+ id('twConnect').hidden=linked||auth||['loading','validating','storage'].includes(t.phase);
+ id('twCode').hidden=!auth||!id('twNumber').textContent;
+ if(!auth&&!twitchBusy)text('twNumber','');
+ id('twChoice').hidden=!linked||!t.rewards.length;
+ id('twManage').hidden=!linked&&!auth&&t.phase!=='storage';
+ id('twRefresh').hidden=!linked;
+ text('twDisconnect',auth?'キャンセル':'連携解除');
+ if(id('twManage').hidden)id('twConfirm').hidden=true;
+ const signature=JSON.stringify(t.rewards);
+ if(signature!==twList){
+  twList=signature;id('twReward').replaceChildren(new Option('報酬を選択',''));
+  for(const r of t.rewards)id('twReward').add(new Option((r.paused?'停止中　':'')+r.title+'　'+r.cost+' pt',r.id))
+ }
+ if(!twitchBusy&&id('twReward').value!==t.chosen)id('twReward').value=t.chosen;
+ if(Date.now()>twMessage)text('twError','')
+}
+async function twitchAction(cmd,reward){
+ if(twitchBusy)return;
+ twitchBusy=true;
+ const items=id('twPanel').querySelectorAll('button,select');
+ for(const el of items)el.disabled=true;
+ text('twError','');
+ try{
+  await saveQueue;
+  const r=await fetch('/twitch/'+cmd,{method:'POST',headers:{'X-CS-View':'dock','Content-Type':'application/json'},body:JSON.stringify({reward}),signal:AbortSignal.timeout(30000)});
+  if(!r.ok)throw Error(r.status);
+  const result=await r.json();
+  if(result.code){text('twNumber',result.code);id('twCode').hidden=false}
+  if(cmd==='disconnect')text('twNumber','');
+ }catch(e){
+  twMessage=Date.now()+5000;
+  text('twError',e.message==='409'?'処理中です。少し待ってから再度お試しください。':'操作に失敗しました。接続を確認してください。')
+ }finally{
+  id('twConfirm').hidden=true;twitchBusy=false;
+  for(const el of items)el.disabled=false
+ }
+}
+id('twConnect').onclick=()=>twitchAction('connect');
+id('twReward').onchange=e=>twitchAction('choose',e.target.value);
+id('twRefresh').onclick=()=>twitchAction('refresh');
+id('twDisconnect').onclick=()=>{if(state?.twitch?.authorizing)twitchAction('disconnect');else id('twConfirm').hidden=false};
+id('twYes').onclick=()=>twitchAction('disconnect');
+id('twNo').onclick=()=>id('twConfirm').hidden=true;
 function monitor(d){
  const a=d.live,c=d.card,cfg=d.cfg;
  text('status',names[d.status]||'接続中');id('lamp').classList.toggle('on',!!a);
@@ -134,6 +207,13 @@ function monitor(d){
  text('stamp',!cfg.enabled?'表示オフ':d.visible?d.visible.m+'分時点':cfg.mode==='always'?'待機中':'非表示');
  text('empty',!cfg.enabled?'配信表示はオフです':!a?'試合開始を待っています':'次の表示まで待機中');
  text('timer',!cfg.enabled?'表示オフ':!a?(cfg.mode==='always'?'毎分更新':'初回 '+cfg.start+'分'):(a.t<cfg.start*60?'初回まで ':'次の記録 ')+clock(Math.max(0,a.next*60-a.t)));
+ twitchForm(d.twitch);
+ if(cfg.mode==='points'&&cfg.enabled){
+  const waiting=d.twitch?.phase==='ready',paused=d.twitch?.rewards?.find(r=>r.id===d.twitch.chosen)?.paused;
+  text('empty',paused?'報酬が停止中です':waiting?'チャネポ交換待ち':d.twitch?.phase==='linked'?'対象の報酬を選んでください':'Twitch 連携を確認してください');
+  text('stamp',d.visible?.placeholder||(!d.visible?'非表示':d.visible.m+'分時点'));
+  text('timer',d.visible?'残り '+Math.max(0,Math.ceil((d.visible.end-Date.now())/1000))+'秒':paused?'報酬停止中':waiting?'交換待ち':d.twitch?.phase==='linked'?'報酬未選択':'未接続')
+ }
  id('live').hidden=!a;
  if(a){
   id('last').classList.toggle('duplicate',!!d.visible&&c?.avg!=null);

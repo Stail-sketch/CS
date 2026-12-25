@@ -13,8 +13,8 @@ using System.Threading;
 [assembly: AssemblyTitle("CS Minion JP Setup")]
 [assembly: AssemblyProduct("CS Minion JP")]
 [assembly: AssemblyCompany("Stail-sketch")]
-[assembly: AssemblyVersion("3.4.1.0")]
-[assembly: AssemblyFileVersion("3.4.1.0")]
+[assembly: AssemblyVersion("3.5.0.0")]
+[assembly: AssemblyFileVersion("3.5.0.0")]
 
 class Setup : Form {
  const string reg=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\CSMinionJP";
@@ -51,7 +51,7 @@ class Setup : Form {
  static void Register(){
   using(var k=Registry.CurrentUser.CreateSubKey(reg)){
    var exe=Path.Combine(dest,"Uninstall.exe");
-   k.SetValue("DisplayName","CS Minion JP"); k.SetValue("DisplayVersion","3.4.1");
+   k.SetValue("DisplayName","CS Minion JP"); k.SetValue("DisplayVersion","3.5.0");
    k.SetValue("Publisher","Stail-sketch");k.SetValue("InstallLocation",dest);
    k.SetValue("DisplayIcon",exe);k.SetValue("UninstallString","\""+exe+"\"");
    k.SetValue("NoModify",1);k.SetValue("NoRepair",1);k.SetValue("URLInfoAbout","https://github.com/Stail-sketch/CS");
@@ -144,7 +144,7 @@ class Setup : Form {
   StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;
   MaximizeBox=false;ClientSize=new Size(514,545);BackColor=ink;ForeColor=Color.White;
   TextAt("CS  MINION  JP",28,17,278,38,18,mint,true);
-  TextAt("OBS  /  v3.4.1",386,20,105,30,10,sub,true);
+  TextAt("OBS  /  v3.5.0",386,20,105,30,10,sub,true);
   var board=new PictureBox{Left=56,Top=57,Width=402,Height=190,SizeMode=PictureBoxSizeMode.Zoom};
   using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("board.png"))using(var img=Image.FromStream(s))board.Image=new Bitmap(img);
   Controls.Add(board);

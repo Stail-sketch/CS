@@ -44,7 +44,7 @@ local function monitor()
  obs.script_log(obs.LOG_INFO,"CS Minion tracker started")
 end
 function script_description()
- return "CS Minion JP 3.4 · 初回設定は START.html を開いてください。\nソース 456 × 296　http://127.0.0.1:18747/overlay\nドック　http://127.0.0.1:18747/dock"
+ return "CS Minion JP 3.5 · 初回設定は START.html を開いてください。\nソース 456 × 296　http://127.0.0.1:18747/overlay\nドック　http://127.0.0.1:18747/dock"
 end
 function script_load(settings)
  monitor()

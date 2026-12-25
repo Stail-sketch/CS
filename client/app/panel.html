@@ -33,9 +33,22 @@
   </nav>
   <section role="tabpanel" id="display" aria-labelledby="displayTab">
    <div class="pair"><div class="step"><label for="start">初回表示</label><div class="pager"><button data-step="-1" aria-label="初回表示を減らす">−</button><select id="start"></select><button data-step="1" aria-label="初回表示を増やす">＋</button></div></div><div class="step"><label for="every">演出間隔</label><div class="pager"><button data-step="-1" aria-label="演出間隔を減らす">−</button><select id="every"></select><button data-step="1" aria-label="演出間隔を増やす">＋</button></div></div></div>
-   <label>表示方法<select id="mode"><option value="always">常に表示</option><option value="period">定期表示</option><option value="both">定期＋変化時</option><option value="event">変化時のみ</option></select></label>
+   <label>表示方法<select id="mode"><option value="always">常に表示</option><option value="points">チャネポ限定</option><option value="period">定期表示</option><option value="both">定期＋変化時</option><option value="event">変化時のみ</option></select></label>
    <p id="modeHelp"></p>
    <label id="durationLine">表示時間<select id="duration"></select></label>
+   <label id="pointTime" hidden>表示時間<select id="pointSeconds"></select></label>
+   <div id="twPanel" hidden>
+    <div class="row"><b>Twitch</b><span id="twAccount"></span></div>
+    <p id="twInfo" role="status"></p>
+    <button id="twConnect">Twitch と連携</button>
+    <div id="twCode" hidden><strong id="twNumber"></strong><p>ブラウザが開かない場合は twitch.tv/activate にこのコードを入力してください。コードの共有はお控えください。</p></div>
+    <label id="twChoice" hidden>対象の報酬<select id="twReward"></select></label>
+    <div class="row" id="twManage" hidden>
+     <button id="twRefresh">報酬を再読込</button><button id="twDisconnect">連携解除</button>
+    </div>
+    <div class="row" id="twConfirm" hidden><span>連携を解除しますか？</span><button id="twYes">解除</button><button id="twNo">戻る</button></div>
+    <p id="twError" role="alert"></p>
+   </div>
    <label>看板サイズ<select id="size"></select></label>
    <button class="jump" id="jump"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 1 0 .01 0M10 6a4 4 0 1 0 .01 0"/></svg>比較先<span id="summary"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
   </section>
@@ -57,6 +70,7 @@
   </section>
   <details id="help"><summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 1 0 .01 0M7.5 7a2.5 2.5 0 1 1 4 2l-1.5 1v1M10 14v.1"/></svg>使い方・更新情報</summary>
    <p id="updateInfo"></p>
+   <p>チャネポ限定は、選んだカスタム報酬が交換されたときだけ表示します。連続交換は最後の交換から秒数を数え直します。試合外は WAITING、最初の記録までは待機表示です。連携の解除は「表示」→「チャネポ限定」から行えます。</p>
    <p>上のバージョン番号を押すと更新を確認します。設定はこのPCに自動保存されます。</p>
    <p>ソース未接続のときはOBSで看板のあるシーンと、ブラウザソースの表示を確認してください。接続済みでもシーンや目のアイコンの状態によって配信に映らない場合があります。</p>
    <p>現在のCS/分は累計CSを試合時間で割った値です。看板は毎分ちょうどの値を使います。平均がない分は自分の数値だけを表示します。</p>

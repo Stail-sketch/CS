@@ -3,6 +3,8 @@ const {createHash}=require('node:crypto');
 const roles=['TOP','JG','MID','ADC','SUP'],ranks='IRON BRONZE SILVER GOLD PLATINUM EMERALD DIAMOND MASTER GRANDMASTER CHALLENGER'.split(' ');
 const swapIds=["carry", "wagon", "balloon", "crane", "rail", "carpet", "raft", "booster", "lift", "dragon", "curtain", "castle", "paper", "paint", "soap", "zip", "bricks", "treasure", "vine", "ice", "bolt", "portal", "smoke", "fire", "stars", "tide", "tiles", "duel", "jelly", "saucer"];
 const limits={enabled:true,mode:['both','period','event','always'],every:[1,3,5],start:[1,3,5,10],duration:[3,5,8,10],source:['rank','target','self','legacy'],role:['AUTO',...roles],tier:['AUTO',...ranks],goal:7,transition:['random',...swapIds,'none'],special:true,rare:[0,5,10,20],size:[180,210,240,270]};
+limits.mode.push('points');
+limits.pointSeconds=[10,5,8,15,20,30,60];
 const defaults=Object.fromEntries(Object.entries(limits).map(([k,x])=>[k,Array.isArray(x)?x[0]:x]));
 Object.assign(defaults,{mode:'always',every:1,start:5,duration:5,rare:5,size:240});
 function settings(raw={}){
@@ -66,6 +68,7 @@ function makeEngine({legacy={},bench={},config={},saved={},random=Math.random,sa
   const next=settings({...cfg,...change});
   if(['source','tier','role','goal','start'].some(k=>cfg[k]!==next[k]))reset();
   if(cfg.mode!==next.mode||!next.enabled){show=null;if(current)current.lastShown=null}
+  if(cfg.mode==='points'&&next.mode!=='points'&&current?.card?.m<next.start)reset();
   cfg=next;rev++;persist()
  }
  function ref(m,role){
@@ -131,6 +134,24 @@ function makeEngine({legacy={},bench={},config={},saved={},random=Math.random,sa
    show={...c.card,before,transition:nofx?'none':takeSwap(),nofx,at:now,end:now+cfg.duration*1000}
   }
  }
+ // A redemption is independent of the recording clock. Freeze the sampled
+ // minute through the entire reveal even if the next minute arrives.
+ function redeem(now=Date.now()){
+  if(!cfg.enabled||cfg.mode!=='points')return false;
+  const end=now+cfg.pointSeconds*1000;
+  if(show?.points&&show.end>now){show.end=Math.max(show.end,end);return true}
+  const active=live&&now-lastSeen<=2600;
+  const card=active&&current?.card;
+  if(card){
+   const effect=card.avg==null?0:variant(current,card.effect%12);
+   show={...card,effect,before:null,transition:takeSwap(),points:true,at:now,end};
+   persist()
+  }else{
+   const caption=!active?'WAITING':live.t<60?'AT 1:00':'TRACKING';
+   show={points:true,placeholder:caption,effect:0,score:0,ref:{desc:caption},at:now,end}
+  }
+  return true
+ }
  function sample(d,now=Date.now()){
   if(d.ended){archive();status='waiting';return}
   if(current&&(d.id!==current.id||d.t<current.max-3||now-current.at>4*3600000))archive();
@@ -143,7 +164,7 @@ function makeEngine({legacy={},bench={},config={},saved={},random=Math.random,sa
   if(m>c.last){
    if(d.t-m*60<=2.0){
     c.samples[m]=d.cs;
-    if(m>=cfg.start)record(m,d.cs,now)
+    if(cfg.mode==='points'||m>=cfg.start)record(m,d.cs,now)
    }else reset();
    c.last=m;persist()
   }
@@ -151,21 +172,22 @@ function makeEngine({legacy={},bench={},config={},saved={},random=Math.random,sa
  function offline(code,now=Date.now()){
   status=code;
   if(current&&now-current.at>=90000)archive();
-  if(now-lastSeen>2600){live=null;show=null}
+  if(now-lastSeen>2600){live=null;if(!show?.points||!show.placeholder)show=null}
  }
  function snapshot(now=Date.now()){
   let fresh=!!live&&now-lastSeen<=2600;
   let card=fresh?current.card:null;
   let visible=null;
-  if(fresh&&cfg.enabled){
+  if(cfg.enabled&&(fresh||show?.points&&show.placeholder)){
    if(show&&show.end>now)visible=show;
    else if(cfg.mode==='always'&&card)visible={...card,still:true}
   }
-  let next=fresh?Math.max(cfg.start,current.last+1):cfg.start;
+  const first=cfg.mode==='points'?1:cfg.start;
+  let next=fresh?Math.max(first,current.last+1):first;
   let refData=fresh?(card?.ref||ref(next,current.role)):null;
   return {cfg,rev,rank,status,live:fresh?{t:Math.floor(live.t),cs:live.cs,role:current.role,instant:live.t>=60?fixed(live.cs*60/live.t):null,next,ref:refData}:null,card,visible}
  }
- return {sample,snapshot,options,offline,setRank:v=>{rank=ranks.includes(v)?v:''},get cfg(){return cfg}}
+ return {sample,snapshot,options,offline,redeem,hideReward(){if(show?.points)show=null},setRank:v=>{rank=ranks.includes(v)?v:''},get cfg(){return cfg}}
 }
 module.exports={makeEngine,parseGame,settings,roles,ranks};
 

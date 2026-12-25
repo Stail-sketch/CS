@@ -2,7 +2,7 @@
 
 LoLの分間CSを、ドット絵の看板で配信画面に表示するWindows版OBS Studio用オーバーレイです。毎分看板が切り替わり、日本サーバーの同じランク・ロール・経過分の平均と比較できます。
 
-**[Windows用インストーラーをダウンロード](https://github.com/Stail-sketch/CS/releases/download/v3.4.1/CSMinion-BrowserSetup-v3.4.1.exe)**　｜　[手動導入用ZIP](https://github.com/Stail-sketch/CS/releases/download/v3.4.1/CSMinion-JP-Windows-x64.zip)　｜　[リリース情報](https://github.com/Stail-sketch/CS/releases/latest)
+**[Windows用インストーラーをダウンロード](https://github.com/Stail-sketch/CS/releases/download/v3.5.0/CSMinion-BrowserSetup-v3.5.0.exe)**　｜　[手動導入用ZIP](https://github.com/Stail-sketch/CS/releases/download/v3.5.0/CSMinion-JP-Windows-x64.zip)　｜　[リリース情報](https://github.com/Stail-sketch/CS/releases/latest)
 
 <img src="installer/board.png" width="300" alt="CS/MIN 7.90、JP GOLD ADCの参考平均6.50、差＋1.40の表示見本">
 
@@ -36,6 +36,23 @@ OBSの起動中は補助アプリが動きます。OBSの設定ファイルへ�
 - **演出** で看板の切替、特殊演出、レア演出の確率を設定します。
 
 試合中は、試合時間、合計CS、現在のCS/分、次の記録までの時間が表示されます。看板には直近の毎分の記録が表示されるため、現在値と差が出ることがあります。
+
+## Twitchのチャネポで看板を表示
+
+![チャネポ限定モードの模擬画面。報酬を交換すると看板が現れ、右上に残り秒数が表示されます。](twitch-dock.png)
+
+連携は任意です。更新しても今の表示方法は変わりません。配信者ごとに初回の認証が必要です。外部ツールや開発者登録は不要です。
+
+1. Twitchのクリエイターダッシュボードで「CS見せて！」などのカスタム報酬を用意します。既存の報酬も選べます。
+2. OBSのCSドックで **表示 → 表示方法 → チャネポ限定** を選び、**Twitch と連携** を押します。配信表示とOBSのソースはオンにします。
+3. ブラウザで配信者アカウントを確認し、チャネポの読み取りを許可してください。自動で開かない場合は [Twitchの認証ページ](https://www.twitch.tv/activate) でドックのコードを入力します。認証画面やコードを配信に映さないでください。
+4. ドックの **対象の報酬** を選んで、表示時間を設定します（5・8・10・15・20・30・60秒、初期値10秒）。一覧にない場合は「報酬を再読込」を押します。
+
+普段は透明です。指定した報酬を交換すると直近の毎分の記録を表示します。チャネポ限定では1分から記録し、通常モードの初回表示と演出間隔は使いません。表示中の再交換は、その時点から指定秒数に延長します。同じ交換の重複通知は無視します。比較データがない分は本人のCS/分だけを表示します。試合外は WAITING、まだ記録がないときは AT 1:00 または TRACKING が表示されます。
+
+連携中の通信先はTwitchの認証・報酬一覧・交換通知です。読み取り権限（channel:read:redemptions）のみを使います。報酬の作成、交換の承認・返金は行いません。OBSの終了中や切断中の交換は再生できません。配信前にドックで「接続済み」と「ソース接続済み」を確認してください。
+
+認証情報と選んだ報酬IDは、このPCのWindowsユーザーで暗号化して保存します。視聴者名やメッセージは配信に表示せず、保存もしません。「連携解除」でこのPCの保存情報を削除します。必要に応じて[Twitchの接続設定](https://www.twitch.tv/settings/connections)からも解除できます。長期間使用しなかった場合など、再認証が必要になることがあります。
 
 ## アプリ本体の自動更新
 
