@@ -15,10 +15,37 @@ function display(){
  const key=[s.at,s.m,s.effect,s.score,f,s.avg,s.ref.desc].join('/');
  if(last!==key){Minion.draw(cv,s.effect,f/24,s);last=key}
 }
+let ctx,gain,speech,sourceVisible=true;
+function stopSpeech(){
+ if(speech){speech.stop();speech.disconnect();speech=null}
+}
+addEventListener('obsSourceVisibleChanged',event=>{
+ sourceVisible=event.detail.visible;
+ if(!sourceVisible)stopSpeech()
+});
+function voice(d){
+ if(!d.volume||!sourceVisible){stopSpeech();return}
+ if(!ctx){
+  ctx=new AudioContext();gain=ctx.createGain();gain.connect(ctx.destination)
+ }
+ gain.gain.value=d.volume/100;
+ if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ if(!d.sound||!d.visible?.points||ctx.state!=='running')return;
+ // The helper supplies 24 kHz mono PCM16, with a 44-byte WAV header.
+ const bytes=atob(d.sound),buffer=ctx.createBuffer(1,(bytes.length-44)/2,24000);
+ const samples=buffer.getChannelData(0);
+ for(let i=0,j=44;i<samples.length;i++,j+=2){
+  samples[i]=((bytes.charCodeAt(j)|bytes.charCodeAt(j+1)<<8)<<16>>16)/32768
+ }
+ stopSpeech();
+ const node=ctx.createBufferSource();speech=node;node.buffer=buffer;node.connect(gain);
+ node.onended=()=>{node.disconnect();if(speech===node)speech=null};
+ node.start()
+}
 let details=null,checked=0;
 async function poll(){
  try{
-  const res=await fetch('/state',{headers:{'X-CS-View':'screen','X-CS-Client':'3.1'},signal:AbortSignal.timeout(1300)});
+  const res=await fetch('/state',{headers:{'X-CS-View':'screen','X-CS-Client':'3.1','X-CS-Audio':sourceVisible&&ctx?.state==='running'?'1':'0'},signal:AbortSignal.timeout(1300)});
   if(res.ok){
    const d=await res.json();
    if(d.build&&document.documentElement.dataset.build!==d.build){location.reload();return}
@@ -30,7 +57,7 @@ async function poll(){
     }
     d.visible=Minion.standby(d.cfg?d:details)
    }else checked=0;
-   latest=d;seen=Date.now();parent.postMessage('cs-running','*');display()
+   latest=d;seen=Date.now();parent.postMessage('cs-running','*');display();voice(d)
   }
  }catch{}
  setTimeout(poll,110)

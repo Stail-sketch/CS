@@ -49,6 +49,18 @@
     <div class="row" id="twConfirm" hidden><span>連携を解除しますか？</span><button id="twYes">解除</button><button id="twNo">戻る</button></div>
     <p id="twError" role="alert"></p>
    </div>
+   <div id="voicePanel" hidden>
+    <label><b>ずんだもんの声</b><input type="checkbox" id="voiceOn" role="switch"></label>
+    <div id="voiceOptions" hidden>
+     <label>音量<input type="range" min="0" max="100" id="voiceVolume"><output id="voiceLevel" for="voiceVolume"></output></label>
+     <div class="row"><label for="voiceLine">交換時のセリフ</label><button type="button" id="voiceReset">初期値に戻す</button></div>
+     <input id="voiceLine" type="text" maxlength="60" autocomplete="off" spellcheck="false">
+     <button type="button" id="voiceSave">セリフを保存</button>
+     <p id="voiceMessage" role="status"></p>
+     <p>変更するときだけVOICEVOXを起動してください。保存後は閉じてOKです。</p>
+     <p>配信概要欄に記載してください<br><strong>VOICEVOX:ずんだもん</strong></p>
+    </div>
+   </div>
    <label>看板サイズ<select id="size"></select></label>
    <button class="jump" id="jump"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 1 0 .01 0M10 6a4 4 0 1 0 .01 0"/></svg>比較先<span id="summary"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
   </section>

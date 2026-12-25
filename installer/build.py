@@ -26,5 +26,5 @@ with TemporaryDirectory() as tmp:
    elif name=='app/runtime/node.exe':src=runtime
    else:src=client/name.removeprefix('app/')
    z.write(src,name)
- compile_cs(here.parent/'CSMinion-BrowserSetup-v3.5.0.exe','/resource:'+str(payload)+',setup.zip','/resource:board.png,board.png')
+ compile_cs(here.parent/'CSMinion-BrowserSetup-v3.6.0.exe','/resource:'+str(payload)+',setup.zip','/resource:board.png,board.png')
 

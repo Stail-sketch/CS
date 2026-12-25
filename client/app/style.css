@@ -158,3 +158,16 @@ details p,#coverage{margin-top:6px;white-space:pre-line;font-size:12px}
  #twPanel button{min-height:22px;font-size:11px;padding:3px 6px}
  #twChoice:has(select option:checked[value=""]){display:grid}
 }
+
+#voicePanel,#voiceOptions{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+#voicePanel{grid-column:1/-1;border:1px solid #37564f;background:#1d2d2e;border-radius:8px;padding:8px}
+#voicePanel b,#voiceMessage{color:var(--mint)}
+#voiceVolume{flex:1;appearance:auto;accent-color:var(--mint);margin:0;cursor:pointer}
+#voiceLevel{width:4ch;text-align:right}
+#voicePanel .row{flex-wrap:wrap;font-size:12px}
+#voiceLine{background:#141d23;border:1px solid #465f60;padding:6px 7px;user-select:text}
+#voiceSave{background:var(--mint);color:#102622;font-weight:700;padding:6px}
+#voiceReset{font-size:11px;color:var(--muted);text-decoration:underline}
+#voiceOptions p{font-size:11px;line-height:1.5;margin:0;color:var(--muted)}
+#voiceOptions strong{user-select:text;color:var(--ink)}
+#voiceOptions #voiceMessage{color:var(--gold);font-size:12px}

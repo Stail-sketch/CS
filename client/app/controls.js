@@ -2,7 +2,7 @@
 const id=x=>document.getElementById(x),cv=document.querySelector('canvas'),text=(k,v)=>{const el=id(k);if(el.textContent!==String(v))el.textContent=v};
 const keys=['enabled','mode','start','every','duration','size','source','tier','role','goal','special','rare','transition'];
 const numeric=['start','every','duration','size','goal','rare'];
-keys.push('pointSeconds');numeric.push('pointSeconds');
+keys.push('pointSeconds','voiceOn','voiceVolume');numeric.push('pointSeconds','voiceVolume');
 opts('pointSeconds',[5,8,10,15,20,30,60],'秒');
 const pad=n=>String(n).padStart(2,'0'),clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 const set=(key,value)=>{let el=id(key);if(el.type==='checkbox')el.checked=value;else el.value=key==='size'&&value===270?240:value};
@@ -53,7 +53,9 @@ function form(){
  const points=mode==='points';
  id('start').closest('.pair').hidden=points;
  id('durationLine').hidden=mode==='always'||points;
- id('pointTime').hidden=id('twPanel').hidden=!points;
+ id('pointTime').hidden=id('twPanel').hidden=id('voicePanel').hidden=!points;
+ id('voiceOptions').hidden=!id('voiceOn').checked;
+ updateVolume();
  for(const el of document.querySelectorAll('.step button')){
   const s=el.parentElement.querySelector('select');
   el.disabled=+el.dataset.step<0?s.selectedIndex===0:s.selectedIndex===s.options.length-1;
@@ -66,6 +68,37 @@ function form(){
   legacy:'JP22 は旧日本のレーンCS、EUW は欧州の参考値です。'
  }[src]||'');
 }
+function updateVolume(){text('voiceLevel',id('voiceVolume').value+'%')}
+id('voiceVolume').oninput=updateVolume;
+const phrase=id('voiceLine');
+let activeLine='',working=false,dirty=false;
+function voiceButtons(){
+ const line=phrase.value.trim();
+ dirty=line!==activeLine;
+ id('voiceSave').disabled=working||!line||!dirty;
+ id('voiceReset').disabled=working||(!dirty&&activeLine===state?.originalLine);
+ phrase.disabled=working
+}
+phrase.oninput=()=>{
+ voiceButtons();
+ text('voiceMessage',dirty?'未保存 · 60文字、12秒まで':'')
+};
+async function changeLine(line){
+ if(working||!line)return;
+ working=true;voiceButtons();text('voiceMessage','音声を作成中…');
+ try{
+  const r=await fetch('/voice',{method:'POST',headers:{'X-CS-View':'dock','Content-Type':'application/json'},
+   body:JSON.stringify({line}),signal:AbortSignal.timeout(50000)});
+  if(!r.ok)throw Error(r.status);
+  activeLine=phrase.value=(await r.json()).line;
+  text('voiceMessage','✓ 保存しました。次の交換から流れます')
+ }catch(err){
+  text('voiceMessage',({'409':'音声を作成中です。少し待ってください。','413':'12秒以内になるよう短くしてください。','507':'PCに保存できませんでした。'})[err.message]||
+   '保存できませんでした。VOICEVOXを起動して再度お試しください。')
+ }finally{working=false;voiceButtons()}
+}
+id('voiceSave').onclick=()=>changeLine(phrase.value.trim());
+id('voiceReset').onclick=()=>changeLine(state?.originalLine);
 function save(k){
  const el=id(k);
  if(k==='goal')el.value=Math.max(.1,Math.min(20,Math.round((parseFloat(el.value)||7)*10)/10)).toFixed(1);
@@ -231,6 +264,11 @@ function load(d){
   if(!saveError)text('saved','✓ 保存済み')
  }
  state=d;
+ if(!working&&d.voiceLine&&activeLine!==d.voiceLine){
+  activeLine=d.voiceLine;
+  if(!dirty)phrase.value=activeLine;
+  voiceButtons()
+ }
  if(d.saveFailed)text('saved','記録保存エラー');
  else if(!saving&&!saveError)text('saved','✓ 保存済み');
  id('saved').classList.toggle('error',!!(d.saveFailed||saveError));

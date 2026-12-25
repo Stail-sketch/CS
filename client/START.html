@@ -11,7 +11,7 @@ button{cursor:pointer;background:#ffda91;color:#1c1726;border:none;padding:8px 1
 table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}th,td{padding:6px 10px;text-align:right;border-bottom:1px solid #38394e}th:first-child{text-align:left}th{font-family:Consolas;color:#ffd68e}article{overflow:auto}footer{margin-top:36px;border-top:1px solid #38394e;padding-top:16px;color:#adaec5;font-size:12px}summary{cursor:pointer;color:#85e5ca;padding:.5rem 0}a{color:#8cdbff}
 </style>
 <header><div><i>WINDOWS x64　/　OBS STUDIO</i><h1>CS Minion <em>JP</em></h1>
-<p>分間CSを、配信画面の小さな看板に。</p><small>v3.5　日本サーバーの集計データ　2026-12-20 版</small></div><canvas width="456" height="296" aria-label="CS/MIN 0.00 WAITING の表示見本"></canvas></header>
+<p>分間CSを、配信画面の小さな看板に。</p><small>v3.6　日本サーバーの集計データ　2026-12-20 版</small></div><canvas width="456" height="296" aria-label="CS/MIN 0.00 WAITING の表示見本"></canvas></header>
 <h2>OBSに追加する</h2>
 <p>Windows 10・11の64ビット版と、ブラウザソースとLuaが使えるOBS Studio向けです。LoLとOBSを同じPCで起動します。Riot APIキーの入力やPython、Node.jsの追加インストールは不要です。</p>
 <section><h3><i>01</i>　ZIPを展開してスクリプトを追加</h3>
@@ -36,6 +36,10 @@ table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}th,t
 <h2>Twitchのチャネポで看板を表示</h2>
 <p>Twitchでカスタム報酬を用意し、CSドックの「表示」→「表示方法」→「チャネポ限定」→「Twitch と連携」を押します。配信者アカウントで認証し、「対象の報酬」と表示時間を選びます。認証コードを配信に映さないでください。</p>
 <p>配信表示とブラウザソースをオンにしたまま、交換時だけ看板が表示されます。初期値は10秒です。連続交換では最後の交換から秒数を数え直します。試合外は WAITING になります。連携は任意です。<a href="https://github.com/Stail-sketch/CS#readme">詳しい使い方</a></p>
+<h2>ずんだもんの声（任意）</h2>
+<p>チャネポ限定の「ずんだもんの声」をオンにすると、対象の報酬交換時に「CSを見せるのだ！」と流れます。初期音量は30%です。</p>
+<p>変更するときだけ<a href="https://voicevox.hiroshiba.jp/">VOICEVOX</a>を起動し、「交換時のセリフ」に入力して「セリフを保存」を押します。保存後は閉じてOKです。</p>
+<p>音声を使う配信の概要欄には <b>VOICEVOX:ずんだもん</b> と記載してください。<a href="https://zunko.jp/con_ongen_kiyaku.html">音源利用規約</a>・<a href="https://voicevox.hiroshiba.jp/term/">VOICEVOX利用規約</a>を守り、再配布時もこの案内をお伝えください。</p>
 <h2>困ったとき</h2>
 <details><summary>OBSの起動直後に読み込みエラーが出る</summary>
 <p>サービスの起動を待って自動で再接続するページも用意しています。下のURLを上から順にブラウザソースとドックに設定してください。フォルダを移動したときはURLも設定し直してください。</p>

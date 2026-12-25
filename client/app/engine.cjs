@@ -4,6 +4,8 @@ const roles=['TOP','JG','MID','ADC','SUP'],ranks='IRON BRONZE SILVER GOLD PLATIN
 const swapIds=["carry", "wagon", "balloon", "crane", "rail", "carpet", "raft", "booster", "lift", "dragon", "curtain", "castle", "paper", "paint", "soap", "zip", "bricks", "treasure", "vine", "ice", "bolt", "portal", "smoke", "fire", "stars", "tide", "tiles", "duel", "jelly", "saucer"];
 const limits={enabled:true,mode:['both','period','event','always'],every:[1,3,5],start:[1,3,5,10],duration:[3,5,8,10],source:['rank','target','self','legacy'],role:['AUTO',...roles],tier:['AUTO',...ranks],goal:7,transition:['random',...swapIds,'none'],special:true,rare:[0,5,10,20],size:[180,210,240,270]};
 limits.mode.push('points');
+limits.voiceOn=false;
+limits.voiceVolume=30;
 limits.pointSeconds=[10,5,8,15,20,30,60];
 const defaults=Object.fromEntries(Object.entries(limits).map(([k,x])=>[k,Array.isArray(x)?x[0]:x]));
 Object.assign(defaults,{mode:'always',every:1,start:5,duration:5,rare:5,size:240});
@@ -11,7 +13,8 @@ function settings(raw={}){
  const conf={...defaults};
  for(const [k,options] of Object.entries(limits)){
   const v=raw?.[k];
-  if(k==='goal'){if(Number.isFinite(v)&&v>=0.1&&v<=20)conf[k]=Math.round(v*10)/10}
+  if(k==='voiceVolume'){if(Number.isInteger(v)&&v>=0&&v<=100)conf[k]=v}
+  else if(k==='goal'){if(Number.isFinite(v)&&v>=0.1&&v<=20)conf[k]=Math.round(v*10)/10}
   else if(Array.isArray(options)?options.includes(v):typeof v==='boolean')conf[k]=v
  }
  return conf

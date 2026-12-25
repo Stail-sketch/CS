@@ -2,7 +2,7 @@
 
 LoLの分間CSを、ドット絵の看板で配信画面に表示するWindows版OBS Studio用オーバーレイです。毎分看板が切り替わり、日本サーバーの同じランク・ロール・経過分の平均と比較できます。
 
-**[Windows用インストーラーをダウンロード](https://github.com/Stail-sketch/CS/releases/download/v3.5.0/CSMinion-BrowserSetup-v3.5.0.exe)**　｜　[手動導入用ZIP](https://github.com/Stail-sketch/CS/releases/download/v3.5.0/CSMinion-JP-Windows-x64.zip)　｜　[リリース情報](https://github.com/Stail-sketch/CS/releases/latest)
+**[Windows用インストーラーをダウンロード](https://github.com/Stail-sketch/CS/releases/download/v3.6.0/CSMinion-BrowserSetup-v3.6.0.exe)**　｜　[手動導入用ZIP](https://github.com/Stail-sketch/CS/releases/download/v3.6.0/CSMinion-JP-Windows-x64.zip)　｜　[リリース情報](https://github.com/Stail-sketch/CS/releases/latest)
 
 <img src="installer/board.png" width="300" alt="CS/MIN 7.90、JP GOLD ADCの参考平均6.50、差＋1.40の表示見本">
 
@@ -53,6 +53,19 @@ OBSの起動中は補助アプリが動きます。OBSの設定ファイルへ�
 連携中の通信先はTwitchの認証・報酬一覧・交換通知です。読み取り権限（channel:read:redemptions）のみを使います。報酬の作成、交換の承認・返金は行いません。OBSの終了中や切断中の交換は再生できません。配信前にドックで「接続済み」と「ソース接続済み」を確認してください。
 
 認証情報と選んだ報酬IDは、このPCのWindowsユーザーで暗号化して保存します。視聴者名やメッセージは配信に表示せず、保存もしません。「連携解除」でこのPCの保存情報を削除します。必要に応じて[Twitchの接続設定](https://www.twitch.tv/settings/connections)からも解除できます。長期間使用しなかった場合など、再認証が必要になることがあります。
+
+## チャネポ交換時にずんだもんがしゃべる
+
+CSドックの **表示 → チャネポ限定 → ずんだもんの声** をオンにします。初期設定はオフ、音量は30%です。対象の報酬が交換されたときだけ、看板のブラウザソースから再生します。音量は0〜100%で調整できます。
+
+- 初期の「CSを見せるのだ！」は追加ソフトなしで使えます。
+- 変更するときは配信者のPCで [VOICEVOX](https://voicevox.hiroshiba.jp/) を起動し、「交換時のセリフ」に好きな言葉を入力して **セリフを保存** を押してください。60文字、音声12秒までです。CSは「シーエス」と読みます。
+- 保存後はVOICEVOXを閉じてOKです。セリフと音声はこのPCに保存され、次の交換から使われます。作成に失敗しても前の音声は残ります。「初期値に戻す」はVOICEVOXなしで使えます。視聴者のコメントは読みません。
+- 配信前にOBSの録画で音を確認してください。ブラウザソースで「OBSで音声を制御する」を使う場合はミキサーのミュートと録画・配信トラックも確認してください。
+
+**音声クレジット　VOICEVOX:ずんだもん**
+
+声を使う場合は配信の概要欄などに「VOICEVOX:ずんだもん」と記載してください。[音源利用規約](https://zunko.jp/con_ongen_kiyaku.html) と [VOICEVOX利用規約](https://voicevox.hiroshiba.jp/term/) を守り、再配布時は受け取る方にも利用条件とクレジット表記をお伝えください。
 
 ## アプリ本体の自動更新
 
